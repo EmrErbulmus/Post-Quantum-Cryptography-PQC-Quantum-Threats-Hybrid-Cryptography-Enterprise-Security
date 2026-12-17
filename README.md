@@ -1,216 +1,212 @@
-# Post-Quantum Cryptography (PQC)
+# Post-Quantum Cryptography (PQC): Kuantum Çağında Siber Güvenliğin Geleceği
 
+> **Kuantum bilgisayarların mevcut kriptografiye etkisi, saldırı senaryoları, NIST standartları ve kurumlar için uygulanabilir geçiş yaklaşımı.**
+
+![PQC](https://img.shields.io/badge/Topic-Post--Quantum%20Cryptography-0b7285) ![NIST](https://img.shields.io/badge/Standards-FIPS%20203%20%7C%20204%20%7C%20205-1f6feb) ![Language](https://img.shields.io/badge/Language-T%C3%BCrk%C3%A7e-blue)
+
+<!-- Görseli assets/pqc-architecture.png konumuna eklediğinizde aşağıdaki satırın başındaki ve sonundaki yorum işaretlerini kaldırın.
 ![Post-Quantum Cryptography: Enterprise Readiness & Migration](assets/pqc-architecture.png)
-
-> **Kuantum Çağında Dijital Güvenliğin Yeniden İnşası**  
-> Kurumsal riskler, uçtan uca saldırı senaryoları, NIST standartları ve uygulanabilir geçiş yaklaşımı.
+-->
 
 ## İçindekiler
 
-1. [Giriş](#1-giriş)
-2. [Kuantum tehdidinin teknik temeli](#2-kuantum-tehdidinin-teknik-temeli)
-3. [Harvest Now, Decrypt Later saldırısı](#3-harvest-now-decrypt-later-saldırısı)
-4. [PQC nasıl çalışır?](#4-pqc-nasıl-çalışır)
-5. [NIST standartları](#5-nist-standartları)
-6. [Hibrit anahtar kurma](#6-hibrit-anahtar-kurma)
-7. [Firmware imzalama saldırı senaryosu](#7-firmware-imzalama-saldırı-senaryosu)
+1. [PQC nedir?](#1-pqc-nedir)
+2. [Kuantum bilgisayarlar neden tehdit oluşturuyor?](#2-kuantum-bilgisayarlar-neden-tehdit-oluşturuyor)
+3. [Harvest Now, Decrypt Later saldırısı](#3-harvest-now-decrypt-later-hndl-saldırısı)
+4. [ML-KEM nedir?](#4-ml-kem-nedir)
+5. [ML-DSA nedir?](#5-ml-dsa-nedir)
+6. [SLH-DSA nedir?](#6-slh-dsa-nedir)
+7. [Hibrit kriptografi](#7-hibrit-kriptografi)
 8. [Kurumsal kullanım alanları](#8-kurumsal-kullanım-alanları)
-9. [PQC Readiness Assessment](#9-pqc-readiness-assessment)
-10. [Teknik uygulama ve testler](#10-teknik-uygulama-ve-testler)
-11. [Zero Trust ve Microsoft ekosistemi](#11-zero-trust-ve-microsoft-ekosistemi)
-12. [Geçiş yol haritası](#12-geçiş-yol-haritası)
-13. [Sınırlamalar](#13-sınırlamalar)
-14. [Sonuç](#14-sonuç)
-15. [Kaynaklar](#15-kaynaklar)
+9. [PQC hazırlık değerlendirmesi](#9-pqc-hazırlık-değerlendirmesi)
+10. [Microsoft güvenlik çözümleriyle ilişkisi](#10-microsoft-güvenlik-çözümleriyle-ilişkisi)
+11. [Geçiş riskleri ve öneriler](#11-geçiş-riskleri-ve-öneriler)
+12. [Sonuç](#12-sonuç)
+13. [Terimler sözlüğü](#terimler-sözlüğü)
+14. [Kaynaklar](#kaynaklar)
 
-## 1. Giriş
+---
 
-Dijital güvenlik; internet bankacılığından VPN bağlantılarına, dijital sertifikalardan yazılım güncellemelerine kadar çok sayıda kriptografik mekanizmaya dayanır. Bu mekanizmaların önemli bir bölümü, belirli matematiksel problemlerin klasik bilgisayarlarda çözülmesinin pratik olarak zor olduğu varsayımıyla tasarlanmıştır.
+## 1. PQC nedir?
 
-Yeterince güçlü, hata düzeltmeli kuantum bilgisayarlar bu varsayımı değiştirebilir. **Post-Quantum Cryptography (PQC)**, klasik bilgisayarlarda çalışabilen ancak bilinen kuantum saldırılarına dayanıklı olması hedeflenen algoritmalarla anahtar kurma ve dijital imza altyapısını güçlendirmeyi amaçlar. PQC, kuantum bilgisayar gerektirmez; mevcut yazılım ve donanım ekosistemlerine entegre edilmesi hedeflenen bir kriptografik dönüşümdür.
+**Post-Quantum Cryptography (PQC)**, Türkçesiyle **Kuantum Sonrası Kriptografi**, gelecekte yeterince güçlü kuantum bilgisayarların saldırılarına karşı dayanıklı olması amacıyla geliştirilen kriptografik algoritmaların genel adıdır. PQC algoritmalarını kullanmak için kuantum bilgisayar gerekmez; bunlar klasik bilgisayarlarda çalışır.
 
-## 2. Kuantum tehdidinin teknik temeli
+Bir çalışan internet bankacılığına veya şirket uygulamasına bağlandığında, istemci ve sunucu birbirini doğrulamak, ortak iletişim anahtarları oluşturmak ve veriyi şifrelemek için farklı mekanizmalardan yararlanır. PQC özellikle **açık anahtarlı anahtar kurma** ve **dijital imza** bileşenlerinin gelecekteki güvenliğini hedefler.
 
-RSA, büyük tam sayıların çarpanlara ayrılması; Diffie-Hellman ve eliptik eğri kriptografisi ise ayrık logaritma problemlerinin zorluğundan yararlanır. Yeterli kapasitedeki kuantum bilgisayarda **Shor algoritması**, bu problemlerin çözümünü ciddi biçimde hızlandırabilir. Günümüzdeki kuantum cihazlarının yaygın RSA/ECC uygulamalarını pratik ölçekte kırabildiği sonucu çıkarılmamalıdır.
+> **Kısa özet:** PQC, bütün şifreleme yöntemlerinin yerine geçen tek bir ürün değildir. Mevcut altyapıdaki kuantuma karşı savunmasız kriptografik parçaların güvenli alternatiflerle değiştirilmesini sağlayan bir algoritma ailesidir.
 
-| Algoritma | Kullanım | Kuantum etkisi |
-|---|---|---|
-| RSA | İmza, eski anahtar taşıma | Shor karşısında savunmasız |
-| ECDSA | Dijital imza | Shor karşısında savunmasız |
-| ECDH / ECDHE | Anahtar anlaşması | Shor karşısında savunmasız |
-| AES-128 | Simetrik şifreleme | Grover nedeniyle güvenlik marjı azalabilir |
-| AES-256 | Simetrik şifreleme | Uygun uygulamada görece dayanıklı |
-| SHA-256 | Hash / bütünlük | Etki kullanım senaryosuna bağlı |
-| ML-KEM | Anahtar kapsülleme | Kuantuma dayanıklı tasarım |
-| ML-DSA | Dijital imza | Kuantuma dayanıklı tasarım |
+## 2. Kuantum bilgisayarlar neden tehdit oluşturuyor?
 
-Öncelikli geçiş ihtiyacı açık anahtarlı kriptografidedir. AES-256'nın otomatik olarak değiştirilmesi gerekmez.
+Günümüzün bazı açık anahtarlı algoritmaları, klasik bilgisayarlar için çözülmesi çok zor matematiksel problemlere dayanır:
 
-## 3. Harvest Now, Decrypt Later saldırısı
+| Terim | Açılımı ve anlamı | Ne işe yarar? | Kuantum açısından durum |
+|---|---|---|---|
+| **RSA** | Rivest–Shamir–Adleman; geliştiricilerin soyadları | Dijital imza ve bazı şifreleme/anahtar taşıma uygulamaları | Yeterince güçlü kuantum bilgisayara karşı savunmasız |
+| **ECC** | Elliptic Curve Cryptography; Eliptik Eğri Kriptografisi | Açık anahtarlı işlemler için matematiksel yaklaşım | Savunmasız |
+| **ECDHE** | Elliptic Curve Diffie-Hellman Ephemeral; Geçici Eliptik Eğri Diffie-Hellman | İki uç arasında ortak gizli değer oluşturur | Savunmasız |
+| **AES-256** | Advanced Encryption Standard, 256-bit anahtar | Simetrik veri şifreleme | Uygun kullanımda kuantum tehdidine karşı güçlü seçenek |
 
-**Harvest Now, Decrypt Later (HNDL)** modelinde saldırgan, bugün çözümleyemediği şifreli trafiği gelecekte çözmek üzere saklar.
+**Shor algoritması**, yeterince güçlü bir kuantum bilgisayarın RSA ve eliptik eğri sistemlerinin dayandığı matematiksel problemleri etkili biçimde çözebilmesine imkân verebilir. Bu, günümüz kuantum bilgisayarlarının bütün gerçek dünya RSA veya ECC sistemlerini kırabildiği anlamına gelmez.
 
-### Örnek: Finans kuruluşunun TLS trafiği
+## 3. Harvest Now, Decrypt Later (HNDL) saldırısı
 
-Bir finans kuruluşunun iki sistemi arasında TLS 1.3, ECDHE ve AES-256-GCM kullanıldığı varsayılsın.
+**Harvest Now, Decrypt Later (HNDL)**, Türkçesiyle **Şimdi Topla, Daha Sonra Şifresini Çöz**, şifreli trafiğin bugün kaydedilip gelecekte çözülmeye çalışıldığı saldırı yaklaşımıdır.
 
-1. **Ele geçirme:** Saldırgan şifreli trafikle birlikte TLS el sıkışması verilerini kaydeder.
-2. **Saklama:** Kayıtlar yıllarca tutulur; saldırganın bugün çözüm yapması gerekmez.
-3. **Kuantum kapasitesi:** Gelecekte yeterince güçlü bir kuantum bilgisayar ortaya çıkarsa, kaydedilen ECDHE açık anahtar materyalinden geçmiş oturum sırları elde edilmeye çalışılır.
-4. **Çözme:** Gerekli trafik ve anahtar materyali mevcutsa geçmiş oturum anahtarları türetilerek uygulama verileri çözülebilir.
+### Örnek: Banka ve veri merkezi bağlantısı
 
-Burada **AES-256'nın kırılması değil, ECDHE anahtar anlaşmasının zayıflaması** söz konusudur. Uzun süre gizli kalması gereken sağlık verileri, ticari sırlar, Ar-Ge ve kritik altyapı iletişimleri bu nedenle öncelikli değerlendirilmelidir.
+Bir banka ile veri merkezi arasında **TLS (Transport Layer Security)**, yani ağ iletişimini koruyan güvenlik protokolü, kullanıldığını düşünelim. Bağlantı anahtarları ECDHE ile kuruluyor; uygulama verileri ise **AES-256-GCM (Advanced Encryption Standard, 256-bit, Galois/Counter Mode)** ile şifreleniyor olsun. GCM, gizlilik yanında bütünlük doğrulaması da sağlar.
 
-## 4. PQC nasıl çalışır?
+1. Saldırgan şifreli TLS trafiğini ve anahtar anlaşması mesajlarını kaydeder.
+2. Trafiği uzun süre saklar; içeriği bugün okuyamaz.
+3. Gelecekte yeterince güçlü kuantum bilgisayar elde edilirse, kaydedilen ECDHE bilgileri üzerinden geçmiş oturumun gizli değerini hesaplamayı dener.
+4. Gerekli anahtarlar türetilebilirse, kaydedilmiş uygulama verileri çözülebilir.
 
-PQC; kafes tabanlı, hash tabanlı ve kod tabanlı gibi farklı matematiksel yaklaşımlar kullanır. **ML-KEM**, iki tarafın ortak bir gizli değeri güvenli şekilde elde etmesine yarayan anahtar kapsülleme mekanizmasıdır:
+**Burada doğrudan AES-256 kırılmaz.** Risk, oturum anahtarlarının oluşturulmasında kullanılan ECDHE'nin kuantuma karşı savunmasız olmasıdır. Bu nedenle yıllarca gizli kalması gereken finans, sağlık veya Ar-Ge verilerinde risk bugünden değerlendirilmelidir.
 
-1. Sunucu ML-KEM açık/gizli anahtar çiftini oluşturur.
+## 4. ML-KEM nedir?
+
+**ML-KEM (Module-Lattice-Based Key-Encapsulation Mechanism)**, Türkçesiyle **Modül Kafes Tabanlı Anahtar Kapsülleme Mekanizması**, iki tarafın ortak bir gizli değer elde etmesine yardımcı olan kuantuma dayanıklı algoritmadır. NIST tarafından **FIPS 203** olarak standartlaştırılmıştır.
+
+### Basit örnek
+
+Bir çalışan kurumsal uygulamaya bağlanırken:
+
+1. Sunucu ML-KEM açık ve gizli anahtar çiftini oluşturur.
 2. Açık anahtar istemciye iletilir.
-3. İstemci açık anahtarla paylaşılan gizli değer ve kapsüllenmiş materyal üretir.
-4. Sunucu gizli anahtarıyla aynı değeri elde eder.
-5. Protokol, bu değerden oturum anahtarları türetir; veri aktarımı AES-256-GCM gibi simetrik algoritmalarla korunabilir.
+3. İstemci açık anahtarı kullanarak ortak gizli değer ve kapsüllenmiş bilgi üretir.
+4. Sunucu, kapsüllenmiş bilgiyi gizli anahtarıyla işleyerek aynı ortak değeri elde eder.
+5. Protokol, bu değerden AES gibi simetrik şifrelemede kullanılacak anahtarları türetir.
 
-**ML-KEM tek başına kimlik doğrulamaz.** TLS gibi protokollerde sertifika ve dijital imza doğrulaması ayrıca gereklidir.
+**ML-KEM, tek başına sunucunun kimliğini doğrulamaz.** Kimlik doğrulama için ayrıca sertifika ve dijital imza mekanizmaları gerekir.
 
-## 5. NIST standartları
+## 5. ML-DSA nedir?
 
-NIST, Ağustos 2024'te üç temel PQC standardı yayımladı:
+**ML-DSA (Module-Lattice-Based Digital Signature Algorithm)**, Türkçesiyle **Modül Kafes Tabanlı Dijital İmza Algoritması**, kuantuma dayanıklı dijital imza oluşturma ve doğrulama yöntemidir. NIST standardı **FIPS 204**'tür.
 
-| Standart | Algoritma | Amaç |
-|---|---|---|
-| [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final) | ML-KEM | Anahtar kapsülleme |
-| [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) | ML-DSA | Kafes tabanlı dijital imza |
-| [FIPS 205](https://csrc.nist.gov/pubs/fips/205/final) | SLH-DSA | Stateless hash tabanlı dijital imza |
+**Örnek:** Bir yazılım üreticisi güncelleme paketini özel anahtarıyla imzalar. Cihaz, üreticinin güvenilir açık anahtarıyla imzayı doğrular. Böylece paketin imzalandıktan sonra değiştirilmediği ve beklenen imzalama anahtarıyla ilişkilendirildiği kontrol edilir.
 
-ML-KEM, güvenli bağlantı anahtarlarının kurulmasında; ML-DSA ve SLH-DSA ise yazılım, belge ve diğer imzalı nesnelerin doğrulanmasında kullanılabilir. SLH-DSA'nın boyut ve performans maliyetleri kullanım senaryosuna göre değerlendirilmelidir. NIST, HQC algoritmasını da ML-KEM'e alternatif bir KEM standardı için seçmiştir; seçim, yayımlanmış nihai standartla karıştırılmamalıdır.
+Geleneksel **ECDSA (Elliptic Curve Digital Signature Algorithm)**, yani Eliptik Eğri Dijital İmza Algoritması, gelecekteki güçlü kuantum saldırılarına karşı savunmasızdır. ML-DSA, destekleyen sistemlerde bu işlev için kuantuma dayanıklı bir alternatiftir. Ancak güvenli güncelleme için imzanın yanında güvenilir dağıtım, anahtar koruması ve sürüm kontrolleri de gerekir.
 
-## 6. Hibrit anahtar kurma
+## 6. SLH-DSA nedir?
 
-Kurumsal dönüşümde klasik ve kuantuma dayanıklı mekanizmalar birlikte kullanılabilir. Örneğin **X25519 + ML-KEM** yaklaşımında her iki mekanizmadan elde edilen sırlar, protokolün belirlediği güvenli anahtar türetme sürecinde birleştirilir.
+**SLH-DSA (Stateless Hash-Based Digital Signature Algorithm)**, Türkçesiyle **Durumsuz Hash Tabanlı Dijital İmza Algoritması**, **FIPS 205** standardıyla tanımlanan başka bir kuantuma dayanıklı dijital imza yöntemidir.
 
-```text
-Client                         Server
-  |------ TLS negotiation ------>|
-  |<----- key-share data --------|
-  |   X25519 + ML-KEM secrets    |
-  |---- protocol key schedule -->|
-  |===== symmetric AEAD data ====|
-```
+**Hash**, bir veriden belirli uzunlukta özet değer üreten işlemdir. SLH-DSA, kafes tabanlı ML-DSA'dan farklı olarak hash tabanlı bir yapıya dayanır. Bu çeşitlilik güvenlik tasarımında değerlidir; ancak daha büyük imza boyutları gibi operasyonel etkileri olabilir.
 
-Bu şema kavramsaldır; gerçek TLS mesaj sıralamasını birebir göstermez. Hibrit anahtar kurma, sertifika imzalarının da PQC'ye geçirildiği anlamına gelmez. Kimlik doğrulama ayrı değerlendirilmelidir.
+## 7. Hibrit kriptografi
 
-## 7. Firmware imzalama saldırı senaryosu
+**Hybrid Cryptography (Hibrit Kriptografi)**, klasik ve kuantuma dayanıklı yöntemlerin birlikte kullanılmasıdır.
 
-Bir üretim tesisinde cihaz güncellemeleri ECDSA imzasıyla doğrulanıyor olsun:
+Örneğin **X25519** (eliptik eğri tabanlı klasik anahtar anlaşması) ve **ML-KEM** (kuantuma dayanıklı anahtar kapsülleme) uygun bir TLS protokolünde birlikte kullanılabilir. İki yöntemden gelen gizli değerler, protokolün tanımladığı anahtar türetme sürecinde birleştirilir.
 
-1. Üretici firmware paketini özel anahtarıyla imzalar.
-2. Cihaz güvenilir açık anahtarla imzayı kontrol eder.
-3. Gelecekte güçlü bir kuantum saldırganı, ECDSA açık anahtarından özel anahtarı elde edebilirse sahte bir güncelleme imzalayabilir.
-4. Saldırgan ayrıca dağıtım kanalına erişebilirse ve diğer kontrolleri aşarsa cihaz sahte paketi kabul edebilir.
-
-PQC destekli dijital imzalar bu riski azaltmayı hedefler. Ancak **Secure Boot, HSM ile anahtar koruma, anti-rollback, güvenilir dağıtım ve cihaz yaşam döngüsü kontrolleri** de gereklidir.
+**Neden önemli?** Kurumlar mevcut istemci, sunucu ve ağ cihazlarını bir günde değiştiremez. Hibrit yaklaşım kontrollü geçişe yardımcı olabilir. Ancak hibrit **anahtar kurma**, sertifika ve dijital imzaların da otomatik olarak kuantuma dayanıklı olduğu anlamına gelmez.
 
 ## 8. Kurumsal kullanım alanları
 
-| Alan | İncelenecek bileşen | PQC hedefi |
+| Teknoloji | Açılımı / işlevi | PQC değerlendirmesi |
 |---|---|---|
-| HTTPS | TLS anahtar grupları, sertifikalar | Kuantuma dayanıklı bağlantı |
-| VPN | IKE/TLS, anahtar anlaşması | Hibrit/PQC desteği |
-| PKI | CA, sertifika zinciri, HSM | Yeni imza algoritmalarına hazırlık |
-| Active Directory | AD CS, LDAPS, protokol bağımlılıkları | Envanter ve uyumluluk |
-| Entra ID | Kimlik protokolleri, sertifikalar | Ürün bazlı destek analizi |
-| Microsoft 365 | Hizmet ve veri koruma bağımlılıkları | Servis bazlı hazırlık |
-| Azure | Uygulama TLS uç noktaları, anahtar yönetimi | PQC uyumlu mimari |
-| IoT / OT | Firmware, cihaz kimliği | Uzun ömürlü cihaz güvenliği |
+| **TLS** | Transport Layer Security; ağ bağlantılarını korur | Anahtar kurma ve kimlik doğrulama |
+| **VPN** | Virtual Private Network; özel ağ bağlantısı sağlar | Tünel anahtarlarının kurulması |
+| **PKI** | Public Key Infrastructure; Açık Anahtar Altyapısı | Sertifika zincirleri ve dijital imzalar |
+| **HSM** | Hardware Security Module; Donanımsal Güvenlik Modülü | Kriptografik anahtar koruması ve algoritma desteği |
+| **HTTPS** | Hypertext Transfer Protocol Secure; TLS ile korunan web iletişimi | Web sunucusu ve istemci uyumluluğu |
+| **IoT** | Internet of Things; Nesnelerin İnterneti | Cihaz kimliği ve firmware imzaları |
+| **AD CS** | Active Directory Certificate Services; Microsoft sertifika hizmetleri | Sertifika algoritmaları ve geçiş bağımlılıkları |
 
-**Kapsama girmek, ilgili üründe PQC'nin bugün etkinleştirilebildiği anlamına gelmez.** Ürün sürümü, protokol ve üretici dokümantasyonu doğrulanmalıdır.
+**Örnek:** AD CS kullanan bir kurum, RSA tabanlı sertifikalarını ve bu sertifikaları tüketen VPN, web sunucusu ve cihazları envantere alabilir. Bu, mevcut AD CS ortamında ML-DSA'nın doğrudan etkinleştirilebildiği anlamına gelmez; ürün ve sürüm desteği doğrulanmalıdır.
 
-## 9. PQC Readiness Assessment
+## 9. PQC hazırlık değerlendirmesi
 
-Kurumsal başlangıç noktası **Cryptographic Discovery** çalışmasıdır. Envanterde en az şu alanlar tutulmalıdır:
+### 9.1 Cryptographic Inventory: Kriptografik envanter
 
-- Varlık sahibi, sistem, uygulama ve ortam
-- Algoritma, anahtar boyutu, protokol ve kütüphane sürümü
-- Sertifika geçerlilik süresi, CA ve HSM bağımlılığı
-- Veri sınıflandırması ve gerekli gizlilik süresi
-- Üretici PQC desteği, geçiş engeli ve hedef tarih
+Hangi algoritmanın, nerede ve hangi amaçla kullanıldığını belirleme çalışmasıdır.
 
-| Örnek sistem | Mevcut kullanım | Öncelikli aksiyon |
+| Örnek sistem | Mevcut mekanizma | İlk aksiyon |
 |---|---|---|
-| Web sunucusu | ECDHE | Hibrit TLS pilotu |
-| Internal CA | RSA-2048 | PKI geçiş tasarımı |
-| VPN Gateway | ECDH | Üretici desteğini doğrulama |
-| Code Signing | RSA | PQC imza uyumluluğunu inceleme |
-| Veri şifreleme | AES-256-GCM | Anahtar yönetimini doğrulama |
+| Web sunucusu | ECDHE | Hibrit TLS desteğini incele |
+| VPN ağ geçidi | ECDH | Üretici ve protokol uyumluluğunu doğrula |
+| İç sertifika otoritesi | RSA-2048 | PKI geçiş planı hazırla |
+| Veritabanı | AES-256 | Anahtar yönetimini ve kullanım biçimini doğrula |
+| Kod imzalama | ECDSA | PQC imza desteğini değerlendir |
 
-Öncelik, yalnızca algoritmanın zayıflığına göre değil; verinin hassasiyeti, saklama süresi, sistemin yaşam ömrü ve geçiş karmaşıklığına göre belirlenmelidir.
+### 9.2 Quantum Risk Assessment: Kuantum risk değerlendirmesi
 
-## 10. Teknik uygulama ve testler
+Verinin **ne kadar süre gizli kalması gerektiği**, kullanılan algoritmalar ve sistemin ne kadar süre kullanılacağı birlikte değerlendirilir. Örneğin 20 yıl korunması gereken sağlık kayıtlarının aktarım yolları, kısa ömürlü ve düşük hassasiyetli bir test verisinden daha öncelikli olabilir.
 
-### TLS keşfi
+### 9.3 Crypto-Agility: Kriptografik çeviklik
 
-```bash
-openssl s_client -connect example.com:443 -tls1_3
-```
+Bir sistemin kriptografik algoritmalarını büyük mimari değişiklikler olmadan güncelleyebilme yeteneğidir. Uygulamaların algoritmalara sıkı biçimde bağımlı olmaması, desteklenen kütüphaneleri kullanması ve geçiş testlerine uygun tasarlanması bu hedefi destekler.
 
-Bu komut TLS bağlantısı hakkında bilgi sağlar; **tek başına PQC desteğini kanıtlamaz**. PQC testinde destekleyen istemci/sunucu sürümleriyle müzakere edilen anahtar kurma grubu ayrıca doğrulanmalıdır. `testssl.sh` ve `Nmap` mevcut TLS yüzeyinin envanterinde yardımcı olabilir.
+### Örnek geçiş sırası
 
-### PKI analizi
+1. **Keşif:** TLS, VPN, PKI, HSM, kod imzalama ve uygulama bağımlılıklarını listele.
+2. **Önceliklendirme:** Uzun süre gizli kalacak verileri ve kritik imza süreçlerini belirle.
+3. **Uyumluluk:** Üretici belgelerinde PQC algoritması, protokol ve sürüm desteğini doğrula.
+4. **Pilot:** Test ortamında hibrit TLS ve uygun dijital imza senaryolarını dene.
+5. **Ölçüm:** Bağlantı süresi, CPU, bellek, handshake boyutu ve hata oranını izle.
+6. **Geçiş:** Geri dönüş planıyla aşamalı üretim geçişi gerçekleştir.
 
-AD CS kullanılan ortamlarda CA sertifikaları, şablonlar, imza algoritmaları, HSM, sertifika zinciri ve uygulama uyumluluğu birlikte incelenmelidir. Yalnızca CA sertifikasının değiştirilmesi yeterli değildir.
+## 10. Microsoft güvenlik çözümleriyle ilişkisi
 
-### Hibrit TLS pilot ölçümleri
+PQC, kimlik ve veri güvenliği ürünlerinin alternatifi değildir:
 
-- TLS handshake süresi ve başarısızlık oranı
-- CPU, bellek ve aktarılan handshake verisi
-- Eski istemci ve ara güvenlik cihazı uyumluluğu
-- TLS inspection ve bağlantı sonlandırma etkisi
-- Sertifika doğrulama ve geri dönüş senaryoları
+- **Microsoft Entra ID**, kimlik ve erişim süreçlerinin yönetilmesini destekler.
+- **Microsoft Purview**, hassas verilerin keşfi, sınıflandırılması ve korunmasında kullanılabilir.
+- **Microsoft Purview DLP (Data Loss Prevention)**, yani Veri Kaybını Önleme, hassas bilgilerin yetkisiz paylaşımını sınırlamak için politika kontrolleri sağlar.
+- **Microsoft Defender**, farklı güvenlik alanlarında tehdit tespiti ve koruma özellikleri sunar.
 
-### Crypto-Agility
+**Örnek:** Purview ile “Highly Confidential” olarak sınıflandırılan finansal belgeler, PQC risk değerlendirmesinde öncelikli veri kümesi olarak ele alınabilir. Ancak bir sensitivity label veya DLP politikası **tek başına PQC şifrelemesi sağlamaz**. İlgili taşıma, anahtar kurma ve imza bileşenleri ayrıca incelenmelidir.
 
-Algoritmalar uygulama koduna sabitlenmemeli; desteklenen kriptografik kütüphaneler, merkezi anahtar yaşam döngüsü ve düzenli uyumluluk testleriyle değiştirilebilir olmalıdır.
+## 11. Geçiş riskleri ve öneriler
 
-## 11. Zero Trust ve Microsoft ekosistemi
+| Risk | Uygulanabilir kontrol |
+|---|---|
+| Eski istemci ve sunucu uyumsuzluğu | Ürün/sürüm matrisi oluştur, pilotta bağlantı başarısını ölç |
+| Daha büyük anahtar veya imza verisi | Handshake boyutu, gecikme ve ağ cihazı davranışını test et |
+| PKI bağımlılıkları | Sertifika zincirini ve tüm doğrulayıcı uygulamaları envantere al |
+| Yanlış uygulanan kriptografi | Standartlara uygun, desteklenen kütüphaneler kullan |
+| Özel anahtar sızıntısı | HSM, erişim kontrolü ve anahtar yaşam döngüsü yönetimini uygula |
+| Plansız üretim geçişi | Kontrollü dağıtım, izleme ve geri dönüş planı hazırla |
 
-Zero Trust, erişim güveninin sürekli doğrulanmasını hedefleyen mimari yaklaşımdır; PQC ise kriptografik dayanıklılığı güçlendirir. Birbirinin alternatifi değildir.
+PQC, kimlik avını, kötü amaçlı yazılımları veya yanlış erişim izinlerini tek başına engellemez. Çok katmanlı güvenlik mimarisinin bir bileşenidir.
 
-Microsoft Entra ID, Conditional Access, Microsoft Defender ve Microsoft Purview gibi kontroller kimlik, cihaz ve veri güvenliğinde farklı roller üstlenir. Purview ile sınıflandırılmış uzun ömürlü hassas veriler PQC risk önceliklendirmesine girdi sağlayabilir. **DLP kuralı veya sensitivity label kullanımı, otomatik olarak PQC şifrelemesi sağlamaz.**
+## 12. Sonuç
 
-## 12. Geçiş yol haritası
+Post-Quantum Cryptography, gelecekte yeterince güçlü kuantum bilgisayarların oluşturabileceği risklere karşı açık anahtarlı kriptografiyi güçlendirmeyi hedefler.
 
-| Faz | Çalışma | Çıktı |
+- **ML-KEM:** Kuantuma dayanıklı ortak gizli değer oluşturma.
+- **ML-DSA:** Kuantuma dayanıklı dijital imza.
+- **SLH-DSA:** Hash tabanlı alternatif dijital imza.
+
+Başarılı bir geçiş için yalnızca algoritma seçmek yeterli değildir. Kurumun kullandığı protokolleri, sertifikaları, anahtarları, uygulamaları ve verinin korunması gereken süreyi birlikte değerlendirmesi gerekir.
+
+> **Kuantum bilgisayarların ne zaman yeterince güçlü hale geleceği kesin bilinmese de kriptografik altyapıyı geleceğe hazırlama çalışması bugünden başlayabilir.**
+
+## Terimler sözlüğü
+
+| Kısaltma | Açılım | Kısa açıklama |
 |---|---|---|
-| 1 | Cryptographic Discovery | Kriptografik envanter |
-| 2 | Quantum Risk Assessment | Öncelik matrisi |
-| 3 | Vendor Compatibility | Ürün destek raporu |
-| 4 | Crypto-Agility Assessment | Mimari ihtiyaçlar |
-| 5 | Hybrid PQC Pilot | Performans ve uyumluluk sonuçları |
-| 6 | PKI Migration Planning | Sertifika geçiş tasarımı |
-| 7 | Production Migration | Kontrollü geçiş |
-| 8 | Continuous Monitoring | Sürekli izleme |
+| PQC | Post-Quantum Cryptography | Kuantum sonrası kriptografi |
+| HNDL | Harvest Now, Decrypt Later | Şifreli veriyi bugün toplayıp gelecekte çözme yaklaşımı |
+| ML-KEM | Module-Lattice-Based Key-Encapsulation Mechanism | Kuantuma dayanıklı anahtar kapsülleme |
+| ML-DSA | Module-Lattice-Based Digital Signature Algorithm | Kuantuma dayanıklı dijital imza |
+| SLH-DSA | Stateless Hash-Based Digital Signature Algorithm | Hash tabanlı kuantuma dayanıklı imza |
+| TLS | Transport Layer Security | Güvenli iletişim protokolü |
+| ECDHE | Elliptic Curve Diffie-Hellman Ephemeral | Geçici eliptik eğri anahtar anlaşması |
+| AES | Advanced Encryption Standard | Simetrik şifreleme standardı |
+| PKI | Public Key Infrastructure | Açık anahtar ve sertifika altyapısı |
+| HSM | Hardware Security Module | Anahtar koruma donanımı |
+| DLP | Data Loss Prevention | Veri kaybını önleme |
 
-Fazlar, kurumun veri saklama yükümlülükleri, kritik sistemleri ve üretici desteğine göre uyarlanmalıdır.
-
-## 13. Sınırlamalar
-
-PQC; kimlik avını, çalınmış hesapları, hatalı erişim izinlerini veya güvensiz uygulama kodunu kendiliğinden önlemez. Yan kanal saldırıları, kötü rastgele sayı üretimi, anahtar sızıntıları ve protokol uygulama hataları devam eden risklerdir. PQC algoritmalarının yeni kriptanaliz bulguları karşısında izlenmesi ve gerektiğinde değiştirilebilmesi gerekir.
-
-## 14. Sonuç
-
-Kuantum tehdidi, mevcut güvenlik yatırımlarını geçersiz kılan ani bir olaydan çok, uzun vadeli kriptografik güven varsayımlarını değiştiren bir dönüşümdür. Sağlıklı bir PQC stratejisi; algoritma seçiminin ötesinde envanter, veri ömrü, sertifika yönetimi, hibrit pilot, uygulama uyumluluğu ve crypto-agility gerektirir.
-
-**Kuantum güvenliği, tehdidin gerçekleşeceği günü tahmin etmekten çok, bugünün sistemlerini geleceğin koşullarına hazırlama yeteneğidir.**
-
-## 15. Kaynaklar
+## Kaynaklar
 
 - [NIST Post-Quantum Cryptography Project](https://csrc.nist.gov/projects/post-quantum-cryptography)
-- [NIST FIPS 203 — ML-KEM](https://csrc.nist.gov/pubs/fips/203/final)
-- [NIST FIPS 204 — ML-DSA](https://csrc.nist.gov/pubs/fips/204/final)
-- [NIST FIPS 205 — SLH-DSA](https://csrc.nist.gov/pubs/fips/205/final)
-- [NIST HQC Selection](https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption)
+- [NIST FIPS 203: ML-KEM](https://csrc.nist.gov/pubs/fips/203/final)
+- [NIST FIPS 204: ML-DSA](https://csrc.nist.gov/pubs/fips/204/final)
+- [NIST FIPS 205: SLH-DSA](https://csrc.nist.gov/pubs/fips/205/final)
 
 ---
+
+*Bu içerik teknik bilgilendirme amaçlıdır. Gerçek ortam geçişlerinde ürün desteği, standart uyumu ve operasyonel etkiler ayrıca doğrulanmalıdır.*
 
 *Visual in this file was generated with Microsoft Copilot.*
