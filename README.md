@@ -35,8 +35,7 @@ Bir çalışan internet bankacılığına veya şirket uygulamasına bağlandı�
 
 > **Kısa özet:** PQC, bütün şifreleme yöntemlerinin yerine geçen tek bir ürün değildir. Mevcut altyapıdaki kuantuma karşı savunmasız kriptografik parçaların güvenli alternatiflerle değiştirilmesini sağlayan bir algoritma ailesidir.
 
-<img width="1536" height="1024" alt="PQC" src="https://github.com/user-attachments/assets/12422677-ee2f-418a-b44c-04d978671b26" />
-
+<img width="1536" height="1024" alt="Post-Quantum Cryptography (PQC)" src="https://github.com/user-attachments/assets/be406521-14f2-4128-ba0e-1f62ad36faf6" />
 
 ## 2. Kuantum bilgisayarlar neden tehdit oluşturuyor?
 
